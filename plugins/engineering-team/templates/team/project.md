@@ -13,6 +13,17 @@ trunk_branch: <main>
 # hard cap on agents running at once (ICs, reviewers, QA) — each IC/QA run is a
 # worktree with its own install and test run
 max_parallel_agents: <3>
+# where QA plans, scripts, fixtures and run reports live: repository-relative, no `..`.
+# The merge gate reads it. Leave the default unless this project keeps them elsewhere.
+qa_dir: <.myco/qa>
+# Optional: where plans and results go inside qa_dir, as templates. Tokens: {area} {ticket}
+# {story} {epic} {date} {sha8}. The defaults are shown; set them only when the QA team files
+# things differently. The merge gate finds the run report through qa_results_path.
+#   qa_plan_path: plans/{area}.md
+#   qa_results_path: runs/{date}-{ticket}/report.md
+#   qa_multi_results_path: (a run that covers several tickets; unset joins their keys with +)
+# true: QA comments on the ticket link the plan and the results by commit permalink
+#   qa_ticket_links: false
 generated: <YYYY-MM-DD>
 ---
 

@@ -14,6 +14,7 @@
 // The OpenCode plugin calls it from its tool hook.
 import { execFileSync } from 'node:child_process';
 import { profileKey } from './profile.mjs';
+import { resultsMatcher } from './qa-layout.mjs';
 
 // The tool whose commands are inspected. On Windows it runs PowerShell, so the parsing below handles both
 // shells' syntax.
@@ -173,19 +174,37 @@ const git = (cwd, ...args) => run('git', args, cwd);
 const gh = (cwd, args) => (process.env.MERGE_GATE_GH ? run(process.execPath, [process.env.MERGE_GATE_GH, ...args], cwd) : run('gh', args, cwd));
 
 // Why this PR may not merge yet, or null when its QA report is a Pass for the code being
-// merged. The report is the latest .myco/qa/runs/*/report.md on the PR's branch, with
+// merged. The report is the latest QA results file under qa_dir (default .myco/qa; see qa-layout.mjs
+// for where a project can say they live, `runs/*/report.md` by default) on the PR's branch, with
 // "Verdict:" and "Tested SHA:" lines. Anything that stops the check from running at all
 // (no gh, offline, unknown branch) throws, and the caller lets the merge through: a
 // broken gate must never block legitimate work.
+// The directory QA artifacts live in: `qa_dir` in project.md, repo-relative. It is passed to
+// git, so an absolute path or one that climbs out of the repository counts as unset.
+const DEFAULT_QA_DIR = '.myco/qa';
+function qaDir(cwd) {
+  const v = String(profileKey(cwd, 'qa_dir', DEFAULT_QA_DIR) || '').trim().replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/\/+$/, '');
+  if (!v || v.startsWith('/') || /^[A-Za-z]:/.test(v) || v.split('/').some((s) => s === '..' || s === '.' || s === '')) return DEFAULT_QA_DIR;
+  return v;
+}
+
 function qaCheck(cwd, pr) {
+  const qa = qaDir(cwd);
   const branch = JSON.parse(gh(cwd, ['pr', 'view', ...pr, '--json', 'headRefName'])).headRefName;
   if (!branch) throw new Error('no head branch');
   try { git(cwd, 'fetch', '-q', 'origin', branch); } catch { /* use what is already fetched */ }
   const ref = `origin/${branch}`;
   git(cwd, 'rev-parse', '--verify', '-q', ref);
-  const reports = git(cwd, 'ls-tree', '-r', '--name-only', ref, '--', '.myco/qa/runs').split(/\r?\n/).filter((f) => /\/report\.md$/.test(f));
-  if (!reports.length) return `${branch} has no QA run report under .myco/qa/runs/`;
-  const latest = reports.sort().pop();
+  const layout = resultsMatcher((key) => profileKey(cwd, key));
+  const inQa = (f) => f.slice(qa.length + 1);
+  const reports = git(cwd, 'ls-tree', '-r', '--full-tree', '--name-only', ref, '--', qa).split(/\r?\n/).filter((f) => f && layout.matches(inQa(f)));
+  if (!reports.length) return `${branch} has no QA run report under ${qa}/${layout.root}`;
+  // Newest first: by the date in the path, then by which commit touched it last, since a
+  // layout can put results under any folder and a path sort says nothing across them.
+  const touched = git(cwd, '-c', 'core.quotepath=off', 'log', '--name-only', '--format=', ref, '--', qa).split(/\r?\n/).filter(Boolean);
+  const recency = (f) => { const i = touched.indexOf(f); return i < 0 ? Infinity : i; };
+  const dateOf = (f) => f.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? '';
+  const latest = reports.sort((a, b) => dateOf(b).localeCompare(dateOf(a)) || recency(a) - recency(b))[0];
   const report = git(cwd, 'show', `${ref}:${latest}`);
   const verdict = (report.match(/^\W*Verdict\W*:\W*([A-Za-z][^\r\n]*)/im) || [])[1]?.trim();
   if (!verdict || !/^pass\b/i.test(verdict)) return `${latest} has verdict "${verdict || 'none recorded'}", not Pass`;
@@ -197,7 +216,7 @@ function qaCheck(cwd, pr) {
   } catch {
     return `${latest}'s tested SHA ${sha} is not in ${branch}'s history`;
   }
-  const code = changed.filter((f) => !f.startsWith('.myco/qa/'));
+  const code = changed.filter((f) => !f.startsWith(`${qa}/`));
   if (code.length) return `${branch} changed after QA tested ${sha.slice(0, 7)} (${code.slice(0, 3).join(', ')}${code.length > 3 ? ', ...' : ''}); QA must re-run`;
   return null;
 }

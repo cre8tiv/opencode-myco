@@ -310,8 +310,8 @@ The team's files live in `.myco/` at the project root, committed with the projec
 | ---- | ---------- | --- |
 | `.myco/team/project.md`, `design.md` | Yes | Each team's profile. **Worktrees read them, so they must be committed.** |
 | `.myco/team/knowledge.md` | Yes | Docs, knowledge sources and codebases every team consults |
-| `.myco/qa/plans`, `scripts`, `fixtures` | Yes | Project assets; merge with the change they cover |
-| `.myco/qa/runs/**` captures | No | Heavy; referenced by path from run reports |
+| QA directory: `plans`, `scripts`, `fixtures` (default `.myco/qa/`) | Yes | Project assets; merge with the change they cover |
+| QA directory: `runs/**` captures | No | Heavy; referenced by path from run reports |
 | `.myco/ops/reports/*.md` | Yes | The durable artifact; history enables attribution |
 | `~/.local/share/myco/ops/<stream>/*.jsonl` | No (outside the repo) | Machine-local telemetry; contains command lines |
 
@@ -342,7 +342,7 @@ If you set `TEAM_OPS_OTLP_ENDPOINT`, events and friction are also exported as Op
 
 **Edit the team profiles, never the installed agents.** If an agent keeps getting something wrong about your project, the fix almost always belongs in `.myco/team/project.md` or `design.md`. A reinstall overwrites the agents.
 
-**Two things compound.** `qa-specialist` persists every test plan, script and fixture into `.myco/qa/` and reads that library before writing anything, so run N+1 is cheaper than run N. `agent-coach` proposes edits to the team's own definitions from what the stream shows, so the process improves and not just the code.
+**Two things compound.** `qa-specialist` persists every test plan, script and fixture into its QA directory (`qa_dir` in `project.md`, `.myco/qa/` by default) and reads that library before writing anything, so run N+1 is cheaper than run N. `agent-coach` proposes edits to the team's own definitions from what the stream shows, so the process improves and not just the code.
 
 ```
   user
@@ -404,7 +404,7 @@ Start with the doctor. Most of what follows it reports directly.
 
 ## How it relates to myco
 
-This repository began as a copy of [cre8tiv/myco](https://github.com/cre8tiv/myco) and keeps its history. Most of it is meant to stay identical to upstream so upstream fixes merge cleanly: the templates, `check-package`, `otlp`, `profile`, the review-page renderer and the telemetry stack. `drift-manifest.json` lists those files with a hash and the upstream commit they match, and the test suite fails if one changes without a recorded reason.
+This repository began as a copy of [cre8tiv/myco](https://github.com/cre8tiv/myco) and keeps its history. Most of it is meant to stay identical to upstream so upstream fixes merge cleanly: the templates, `check-package`, `otlp`, `profile`, the review-page renderer, the QA layout reader and the telemetry stack. `drift-manifest.json` lists those files with a hash and the upstream commit they match, and the test suite fails if one changes without a recorded reason.
 
 ```sh
 node scripts/drift.mjs check                        # shared files still match upstream (the tests run this)

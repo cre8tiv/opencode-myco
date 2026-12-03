@@ -30,8 +30,24 @@ Every agent reads it on dispatch. Agent definitions are installed content that a
 `init-team` also records the documentation, knowledge sources and other codebases agents should consult — API references, internal engineering docs, knowledge bases, the SDKs and services this repository builds against — in `.myco/team/knowledge.md`, shared with the design team, and scaffolds the QA library the `qa-specialist` builds up over time:
 
 ```
-.myco/qa/                  <- plans, scripts, fixtures, run evidence
+.myco/qa/                  <- plans, scripts, fixtures, run evidence (or `qa_dir` in project.md)
 ```
+
+## QA library layout
+
+By default the `qa-specialist` keeps one plan per feature area (`plans/<area>.md`) and one run directory per ticket (`runs/<date>-<ticket>/`, with its `report.md`), under `qa_dir`. If your QA team reads by epic and story, or names results differently, say so in `project.md` rather than editing the agent:
+
+```yaml
+qa_dir: qa-automation/agent-qa
+qa_plan_path: plans/{epic}/{story}/{area}-plan.md
+qa_results_path: plans/{epic}/{story}/{date}-{sha8}-results.md
+qa_multi_results_path: plans/{epic}/{date}-{sha8}-results.md   # a run that covers several stories
+qa_ticket_links: true
+```
+
+The paths are relative to `qa_dir`. Tokens: `{area}`, `{ticket}` and `{story}` (the ticket's key), `{epic}` (its parent's key), `{date}` and `{sha8}` (the first eight characters of the tested SHA). Unset keys keep the defaults above, so existing projects don't change. The `qa-specialist` resolves the templates, writes the report at the resolved results path and names that path in it; the merge gate under `autonomous` finds the newest results file through `qa_results_path` (and still accepts `runs/*/report.md`), then reads its `Verdict:` and `Tested SHA:` lines as before. What a template can't say, such as that raw captures stay local and git-ignored, goes in a section of `project.md` the agents read.
+
+`qa_ticket_links: true` has the tech lead link the plan and the results file in every QA comment on the ticket and PR, as commit permalinks (`/blob/<sha>/…`), which keep working after the branch is deleted or rebuilt. `init-team` asks how your team organizes plans when it sets up QA, but only an existing project's profile needs the keys added by hand.
 
 ## Starting from a design package
 
