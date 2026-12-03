@@ -9,6 +9,7 @@ Takes an idea — or an existing PRD or spec — to a decided **design package**
 | `ux-designer` | `ux.md`, prototypes under `ux/` | Dispatched when there's a user-facing surface; alongside the architect. |
 | `security-reviewer` | `security-review.md` | Dispatched once the architecture exists. |
 | `tech-designer` | `tech-design.md` | Dispatched once architecture and security review exist. |
+| `package-auditor` | nothing: returns a report | Read-only. Dispatched with a commit SHA once the documents exist, to find where they disagree; re-run until clean. |
 
 Plus two skills: `init-design`, which profiles where this project's design work lives and goes, and `publish-review`, which renders a package as a page to share.
 
@@ -63,7 +64,10 @@ The product lead has to run as the session agent rather than being dispatched fr
   tech-design.md       contracts, data, rollout, test strategy, traceability
   ux.md                flows, surfaces, states, wireframes
   ux/                  prototypes
+  facts.md             external facts: APIs, retention, volumes, external tools, config
 ```
+
+**Each fact has one owner document.** The decision log in `prd.md` is the only place a decision's text is written; the security review holds each control's full text; `facts.md` holds what the team doesn't decide. Every other document cites the ID or links the heading. A later decision then changes one place, and the specialists' cascade edits what each document *specifies* instead of copying the decision into it. Line numbers, test names and per-commit verification notes stay in the code and git; `check-package.mjs` notes any it finds, and any decision text restated outside the log.
 
 The markdown in the repo is the working source of truth. If `design.md` names a destination — Confluence, Notion, Linear — the product lead publishes there at the milestones it records, and checks the published copy for edits made there before overwriting it.
 

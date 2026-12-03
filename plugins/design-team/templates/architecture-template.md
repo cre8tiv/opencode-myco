@@ -1,6 +1,6 @@
 # Architecture template
 
-Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it. Diagrams are Mermaid.
+Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it. This document owns the components, flows, deployment and ADRs; for anything another document owns, cite its ID or link instead of restating it (decisions by D-number, controls by `SEC-n`, external facts by their [facts.md](facts.md) heading). Line numbers, test names, current version values and per-commit verification notes belong to the code and git, not here. Diagrams are Mermaid.
 
 ---
 
@@ -48,7 +48,7 @@ Where each component runs, how it scales, and what it depends on at runtime. Ten
 
 ## 9. Quality attributes
 
-The non-functional requirements that shaped this design — scale, latency, availability, cost — with the numbers from the PRD, and how the architecture meets each.
+The non-functional requirements that shaped this design — scale, latency, availability, cost — with the target from the PRD (linking a measured number in [facts.md](facts.md) rather than restating it), and how the architecture meets each.
 
 ## 10. Architecture decisions
 

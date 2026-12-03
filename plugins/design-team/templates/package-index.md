@@ -26,6 +26,7 @@ Table with columns `Document | Author | Status | Open questions`. List only the 
 | Document | Author | Status | Open questions |
 | --- | --- | --- | --- |
 | [PRD](prd.md) | product-lead | | |
+| [Facts](facts.md) | product-lead | | |
 | [Architecture](architecture.md) | architect | | |
 | [Security review](security-review.md) | security-reviewer | | |
 | [Tech design](tech-design.md) | tech-designer | | |
@@ -37,7 +38,7 @@ Table with columns `Document | Author | Status | Open questions`. List only the 
 
 ## Codebases
 
-The code this package was designed against, so engineering knows where the work lands and how far the code has moved since. Table with columns `Codebase | Role | Commit grounded at | Slices that change it`. One row per codebase from the architecture's *Grounded against* table — this repository included when it holds the code. *Role* is *this repo*, *system*, *contract* or *reference*, as in `.myco/team/knowledge.md`.
+The code this package was designed against, so engineering knows where the work lands and how far the code has moved since. Table with columns `Codebase | Role | Commit grounded at | Slices that change it`. *Commit grounded at* starts with the SHA; a short note may follow it. One row per codebase from the architecture's *Grounded against* table — this repository included when it holds the code. *Role* is *this repo*, *system*, *contract* or *reference*, as in `.myco/team/knowledge.md`.
 
 ## Readiness
 
@@ -99,4 +100,4 @@ Write "None yet" when there are no rows.
 
 ## Change log
 
-One line per update: date, what changed, and the decisions applied.
+One line per update: date, round, and the decisions applied. This is the only place round history is kept; documents don't narrate rounds.

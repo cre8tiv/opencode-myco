@@ -31,7 +31,7 @@ test('install.mjs and drift.mjs run through a symlinked repository path', (t) =>
   const target = join(sb.root, 'out');
   const installed = run(join(repo, 'scripts', 'install.mjs'), '--target', target);
   assert.equal(installed.status, 0, installed.stderr);
-  assert.match(installed.stdout, /Installed 11 agents/);
+  assert.match(installed.stdout, /Installed 12 agents/);
   const drift = run(join(repo, 'scripts', 'drift.mjs'), 'check');
   assert.equal(drift.status, 0, drift.stderr);
   assert.match(drift.stdout, /shared files match upstream/);

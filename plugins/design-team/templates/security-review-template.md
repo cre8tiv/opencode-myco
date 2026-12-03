@@ -1,6 +1,6 @@
 # Security review template
 
-Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it.
+Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it. This document owns the threats and the full text of every control; for anything another document owns, cite its ID or link instead of restating it (decisions by D-number, controls by `SEC-n`, external facts by their [facts.md](facts.md) heading). Line numbers, test names, current version values and per-commit verification notes belong to the code and git, not here.
 
 ---
 
@@ -34,7 +34,7 @@ Table with columns `ID | Flow or component | Threat | STRIDE | Likelihood | Impa
 
 ## 6. Required controls
 
-Table with columns `ID | Control | Mitigates | Priority | Verified by`. IDs are `SEC-1`, `SEC-2`. Priority uses the PRD's P0/P1/P2. "Verified by" names a test, review check, or configuration assertion. Every control here becomes a PRD requirement in the `SEC` area and must appear in the tech design's traceability table.
+Table with columns `ID | Control | Mitigates | Priority | Verified by`. IDs are `SEC-1`, `SEC-2`. Priority uses the PRD's P0/P1/P2. "Verified by" names the kind of check and where it runs (a test area, a review check, a configuration assertion), not a test file, test name or line number. Every control here becomes a PRD requirement in the `SEC` area and must appear in the tech design's traceability table.
 
 ## 7. Authentication and authorization
 
@@ -48,7 +48,7 @@ How credentials and keys are stored and rotated; which actions are audited and w
 
 ## 9. Residual risk
 
-What remains after the controls. Risks the human has chosen to accept are marked **Accepted risk:** with the D-decision that accepted them.
+What remains after the controls. Risks the human has chosen to accept live in the PRD's risks table; point to it here, by D-decision, rather than copying the list. Keep in this section only what remains that isn't an accepted risk yet, as a question for the product lead.
 
 ## 10. Open questions
 

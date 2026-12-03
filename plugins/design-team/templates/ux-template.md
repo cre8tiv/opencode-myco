@@ -1,6 +1,6 @@
 # UX template
 
-Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it. Flows are Mermaid; wireframes are plain text.
+Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it. This document owns the flows, surfaces, states and prototypes; for anything another document owns, cite its ID or link instead of restating it (decisions by D-number, controls by `SEC-n`, external facts by their [facts.md](facts.md) heading). Line numbers, test names, current version values and per-commit verification notes belong to the code and git, not here. Flows are Mermaid; wireframes are plain text.
 
 ---
 
