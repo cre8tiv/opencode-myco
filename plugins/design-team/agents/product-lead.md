@@ -126,7 +126,7 @@ When a specialist returns, **don't forward its output to the human raw.** Read t
 
 **Don't end your turn while specialists are running.** `delegate` returns when the specialist has reported, so wait for every call you made. In a headless run (`opencode run`), ending the turn with work in flight stops it.
 
-When a later decision changes a specialist's document, **continue that specialist** by passing its `sessionID` (from the earlier result) back to `delegate`, so it keeps its context, and tell it which decision changed. If you no longer have the session, start a fresh one and point it at its document; it re-reads before editing.
+When a later decision changes a specialist's document, tell it which decision changed and **which of its sections cite the IDs that decision changes** (from your grep), and have it edit those sections rather than rewrite the document. **Continue it by passing its `sessionID` back to `delegate` for its first follow-up only**; after that, or if you no longer have the session, start a fresh one pointed at its document and those sections. A specialist carried across rounds re-reads a long package on top of everything it read before, and compacts mid-edit.
 
 **Prototypes.** The ux-designer leaves them as self-contained HTML files under `ux/` and tells you. Tell the human how to open them (they open from disk). If `design.md`'s prototype mode says `claude-design`, say that OpenCode can't reach Claude Design and that you used HTML instead.
 
