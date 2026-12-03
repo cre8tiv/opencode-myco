@@ -25,6 +25,7 @@ const SHARED = [
   { file: 'plugins/design-team/scripts/render-review.mjs' },
   { file: 'plugins/engineering-team/scripts/check-package.mjs' },
   { file: 'plugins/engineering-team/scripts/profile.mjs' },
+  { file: 'plugins/engineering-team/scripts/qa-layout.mjs' },
   { file: 'plugins/team-ops/scripts/otlp.mjs' },
   { file: 'plugins/team-ops/scripts/profile.mjs' },
 ];

@@ -14,6 +14,7 @@
     "plugins/design-team/templates/tech-design-template.md": "4aaf9bc2b9f2f1ac565925411db26c7ca76c2ad93ae8616fe583294c2807a485",
     "plugins/design-team/templates/ux-template.md": "5508b238aada02b87d1830c2bf80add01bb4ce146ce3311072c69cdfc14b83f3",
     "plugins/engineering-team/scripts/check-package.mjs": "4707c0a9eaff54f29a68d44d02533b2ea8c7caebba67f16e40af776a74a4cf65",
+    "plugins/engineering-team/scripts/qa-layout.mjs": "99dfc8df049515718c06a2e9b38bdaf1432fd70ffdc8f712515117db62501b14",
     "plugins/engineering-team/templates/qa/INDEX.md": "ffb437336e40f1b4a48bcc410d7b4b30d04191fd8d3fc66c03c099cda5061e19",
     "plugins/engineering-team/templates/qa/fixtures/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "plugins/engineering-team/templates/qa/plans/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -40,6 +41,6 @@
     "plugins/team-ops/templates/knowledge.md": "The project files moved to .myco/ off Claude Code's directory (and the stream to ~/.local/share/myco/ops): this fork is OpenCode-only.",
     "plugins/engineering-team/templates/pr-description.md": "The project files moved to .myco/ off Claude Code's directory, and the template carries no Claude Code attribution line: this fork is OpenCode-only.",
     "plugins/design-team/templates/design-profile.md": "Upstream #28's per-project Models table is not ported: an OpenCode agent's model is fixed at install from models.json, and a dispatch can't override it.",
-    "plugins/engineering-team/templates/team/project.md": "Upstream #25 and #32 (qa_dir and the QA layout keys) are not ported yet, and #28's per-project Models table is not ported: an OpenCode agent's model is fixed at install from models.json."
+    "plugins/engineering-team/templates/team/project.md": "Upstream #28's per-project Models table is not ported: an OpenCode agent's model is fixed at install from models.json, and a dispatch can't override it. The qa_dir default is .myco/qa."
   }
 }

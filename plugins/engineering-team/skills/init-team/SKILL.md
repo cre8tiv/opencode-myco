@@ -40,6 +40,8 @@ Use `question` for what you couldn't infer, batching related questions. Realisti
 - **Ephemeral/preview environments** — do they exist, how is one created, how is one reset? If the project has a skill or script for this, name it.
 - **Workflow state names**, if the tracker exposes several and the mapping isn't obvious.
 - **Writing style for PR and ticket text**, only if the team has a house standard (a controlled language such as ASD-STE100, a length limit, a required template). Otherwise leave the default: plain short sentences.
+- **Where the QA library lives** (`qa_dir`). Default `.myco/qa`. Offer another repository-relative directory when the project has a convention (an existing `qa/`, `e2e/` or `tests/qa/`), or when `.myco/` is protected, ignored or reviewed differently here, since QA agents write plans, fixtures and run evidence there constantly. Reject an absolute path or one containing `..`: the merge gate passes it to git and treats such a value as unset. If the project already has a library at another location, don't move it: say that moving it is two steps for the user, `git mv` the directory and set `qa_dir`, and leave the existing files alone. Record the answer as `qa_dir` in `project.md`'s front matter.
+- **How the QA team organizes plans and results.** Ask this together with `qa_dir`, as one question. First look for an existing QA tree (`qa/`, `qa-automation/`, `e2e/`, `tests/qa/`, a `Testplans` folder) and ask whether anyone maintains it: if not, say in `project.md` that agents must not read or extend it, so the new library doesn't look like a second copy. Then offer: **per feature area** (the default: `plans/<area>.md`, `runs/<date>-<ticket>/report.md`; set nothing), **per epic and story** (`plans/{epic}/{story}/{area}-plan.md`, with results beside it as `plans/{epic}/{story}/{date}-{sha8}-results.md`), or their own. For anything but the default, record `qa_plan_path`, `qa_results_path` and, if a run can cover several stories, `qa_multi_results_path` in the front matter, using the tokens `{area}` `{ticket}` `{story}` `{epic}` `{date}` `{sha8}` (the template in `templates/team/project.md` lists them), and a "QA library layout" section in the body that says in words what the keys can't: what is committed and what stays local (raw captures usually stay local and git-ignored), and that a new plan links to the earlier plan for its area. The merge gate reads `qa_results_path`, so a results file the team names differently is found only if the template says so. Then, only when a tracker is configured, ask whether each ticket comment about QA must link the plan and the results; yes sets `qa_ticket_links: true`, and the tech lead then posts commit-pinned permalinks.
 - **The stream slug** — propose the repo name; it only needs confirming.
 - **How many agents may run at once** (`max_parallel_agents`). Each parallel IC or QA run is a git worktree with its own dependency install and test run. Check the machine's memory and how heavy one install-and-test cycle is in this project, and propose a number; 3 is a safe default for a typical project on a 32 GB machine.
 - **Prerequisites to run locally** that aren't in the repo: required services, env vars, seed data, credentials. Ask what's needed, never for the secret values themselves.
@@ -86,16 +88,19 @@ Copy `$MYCO_ROOT/engineering-team/templates/team/project.md` to `.myco/team/proj
 
 ## 5. Scaffold the directories
 
+Use the directory settled in section 3 (`qa_dir`, `.myco/qa` by default):
+
+
 ```sh
-mkdir -p .myco/qa
-cp -r "$MYCO_ROOT/engineering-team/templates/qa/." .myco/qa/
+mkdir -p <qa_dir>
+cp -r "$MYCO_ROOT/engineering-team/templates/qa/." <qa_dir>/
 ```
 
-Don't overwrite an existing `.myco/qa/INDEX.md` or any accumulated plans or scripts — those are the project's own assets. (`agent-coach`'s reports directory is created by `team-ops` on first use; nothing to scaffold here.) On a refresh, add only what's missing.
+With a layout other than the default, copy only `INDEX.md`, `scripts/` and `fixtures/` (the template's `plans/` and `runs/` follow the default layout), and write the `.gitignore` rule that keeps raw captures out, at the place the layout puts them. Don't overwrite an existing `<qa_dir>/INDEX.md` or any accumulated plans or scripts — those are the project's own assets. (`agent-coach`'s reports directory is created by `team-ops` on first use; nothing to scaffold here.) On a refresh, add only what's missing.
 
 Then make sure the project's `.gitignore` keeps the heavy and machine-local things out while keeping the assets in:
 
-- `.myco/qa/runs/**` binary captures (the templated `runs/.gitignore` already handles this)
+- `<qa_dir>/runs/**` binary captures (the templated `runs/.gitignore` already handles this)
 - nothing else needs ignoring — the event stream lives outside the repo, under `~/.local/share/myco/ops/<stream>/`
 
 ## 6. Browser automation, only if it applies
@@ -113,7 +118,7 @@ If and only if the project has a web surface, add a Playwright MCP server to the
         "--headless",
         "--ignore-https-errors",
         "--viewport-size", "1280x800",
-        "--output-dir", ".myco/qa/runs/_artifacts"
+        "--output-dir", "<qa_dir>/runs/_artifacts"
       ],
       "codemode": false
     }
@@ -145,7 +150,7 @@ Then tell the user, briefly:
 
 1. **What you detected and what you asked** — so they can spot a wrong inference.
 2. **Which commands you verified by running** vs. took on trust.
-3. **What to commit**: `.myco/team/project.md`, `.myco/team/knowledge.md`, the `.myco/qa/` scaffold, and `opencode.json` if you touched it. Run `git status --porcelain` on those paths before you finish and say plainly which are still uncommitted: every IC and QA run works in a worktree made from git, so anything uncommitted is invisible to them, and the team should not be given a ticket until these are committed.
+3. **What to commit**: `.myco/team/project.md`, `.myco/team/knowledge.md`, the QA directory scaffold, and `opencode.json` if you touched it. Run `git status --porcelain` on those paths before you finish and say plainly which are still uncommitted: every IC and QA run works in a worktree made from git, so anything uncommitted is invisible to them, and the team should not be given a ticket until these are committed.
 4. **The next step** — one concrete action, not a menu (see below). Mention that `agent-coach` is for later: after a week or a batch of tickets, since it needs traffic before its three-occurrence threshold means anything.
 5. **The merge policy in plain words** — "agents will/won't merge without you, and here's how you'll be told" — plus the verified gate result.
 6. **Anything you deliberately left blank** and what would fill it in.
