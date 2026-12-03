@@ -80,7 +80,7 @@ describe('the files', () => {
     const out = checkInstall({ root });
     assert.deepEqual(levels(out).filter((l) => l === 'fail' || l === 'warn'), []);
     assert.match(find(out, 'install').message, /team-ops \d+\.\d+\.\d+/);
-    assert.match(find(out, 'agents').message, /all 11 installed/);
+    assert.match(find(out, 'agents').message, /all 12 installed/);
   });
 
   test('a missing agent, skill, plugin file or core is a failure, each named', (t) => {
@@ -90,7 +90,7 @@ describe('the files', () => {
     rmSync(join(config, 'plugins', 'myco', 'guards.js'));
     rmSync(join(root, 'engineering-team', 'scripts', 'merge-gate-core.mjs'));
     const out = checkInstall({ root });
-    assert.match(find(out, 'agents').message, /1 of 11.*engineering-team\/code-reviewer/);
+    assert.match(find(out, 'agents').message, /1 of 12.*engineering-team\/code-reviewer/);
     assert.match(find(out, 'skills').message, /log-friction/);
     assert.match(find(out, 'plugin').message, /guards\.js/);
     assert.match(find(out, 'cores').message, /engineering-team\/merge-gate-core\.mjs/);
@@ -130,7 +130,7 @@ describe('the merge backstop', () => {
     writeFileSync(agent('design-team/architect'), read(agent('design-team/architect')).replace(/^ {4}"gh pr merge\*": deny\n/m, '').replace(/^ {4}"gh \* pr merge\*": deny\n/m, '').replace(/permission:\n {2}shell:\n/, ''));
     const out = checkInstall({ root });
     assert.equal(find(out, 'backstop').level, 'warn');
-    assert.match(find(out, 'backstop').message, /10 of 11/);
+    assert.match(find(out, 'backstop').message, /11 of 12/);
   });
 
   test('install.json disagreeing with the agents is a warning', (t) => {
@@ -322,7 +322,7 @@ describe('against a running OpenCode', () => {
     const f = fakeOpencode({ root, agents: ['build', 'general'], reported: healthy(root) });
     const inWorktree = find(checkLive({ cwd: wt, root, exec: f.exec }), 'agents (live)');
     assert.equal(inWorktree.level, 'fail');
-    assert.match(inWorktree.message, /11 team agents are not visible.*\(a git worktree\)/);
+    assert.match(inWorktree.message, /12 team agents are not visible.*\(a git worktree\)/);
     assert.match(inWorktree.fix, /--global.*commit \.opencode/);
     const inMain = find(checkLive({ cwd: sb.project, root, exec: f.exec }), 'agents (live)');
     assert.equal(inMain.level, 'fail');
@@ -378,7 +378,7 @@ describe('the command line', () => {
     rmSync(agent('design-team/architect'));
     const bad = run(config, sb);
     assert.equal(bad.status, 1);
-    assert.match(bad.stdout, /^FAIL {2}agents: 1 of 11 agents are not installed: design-team\/architect/m);
+    assert.match(bad.stdout, /^FAIL {2}agents: 1 of 12 agents are not installed: design-team\/architect/m);
     assert.match(bad.stdout, /fix: Reinstall/);
     assert.match(bad.stdout, /1 problem, /);
   });

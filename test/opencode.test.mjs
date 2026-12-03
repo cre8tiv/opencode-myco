@@ -38,7 +38,7 @@ describe('installed into OpenCode', { skip: !enabled && 'set MYCO_TEST_OPENCODE=
     assert.equal(r.status, 0, r.stderr);
     const agents = new Map(JSON.parse(r.stdout).map((a) => [a.id, a]));
     const team = [...agents.keys()].filter((id) => id.includes('/'));
-    assert.equal(team.length, 11, team.join(', '));
+    assert.equal(team.length, 12, team.join(', '));
 
     assert.equal(agents.get('engineering-team/tech-lead').mode, 'primary');
     assert.equal(agents.get('engineering-team/ic-generalist').mode, 'subagent');

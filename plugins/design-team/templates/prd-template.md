@@ -1,6 +1,6 @@
 # PRD template
 
-Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it.
+Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it. This document owns the decisions, requirements, actors, scenarios, phasing and accepted risks; for anything another document owns, cite its ID or link instead of restating it (decisions by D-number, controls by `SEC-n`, external facts by their [facts.md](facts.md) heading). Line numbers, test names, current version values and per-commit verification notes belong to the code and git, not here.
 
 ---
 
@@ -59,7 +59,7 @@ A summary. When the package includes an architecture document, keep this to the 
 
 One table per area, with columns `ID | Requirement | Actor | Priority`. IDs use a short area prefix (COL-1, APR-3). Priorities are P0 (first release), P1, and P2. Each requirement is testable in one sentence. *Actor* is the actor ID or IDs the requirement serves; use "—" only for requirements that apply to the whole system regardless of who acts, such as retention or availability.
 
-Controls required by the security review go in their own `SEC` area, keeping the security review's `SEC-n` IDs, so they are phased like every other requirement.
+Controls required by the security review go in their own `SEC` area, keeping the security review's `SEC-n` IDs, so they are phased like every other requirement. Each row gives the ID, a title of a few words, the actor and the priority; the control's full text and how it's verified stay in the security review.
 
 ## 8. Data model and mapping
 
@@ -79,7 +79,7 @@ How success is measured, and by what mechanism, especially when the design rules
 
 ## 12. Risks
 
-Table with columns `Risk | Mitigation`. Prefix risks the human chose to live with as **Accepted risk:**.
+Table with columns `Risk | Mitigation`. Prefix risks the human chose to live with as **Accepted risk:**, with the D-decision that accepted it. This table is the one list of accepted risks: the security review and the tech design point to it rather than keeping their own.
 
 ## 13. Open questions
 
@@ -87,7 +87,7 @@ A numbered list. Each item is phrased as a decision, with enough context to answ
 
 ## 13. Decisions
 
-Table with columns `# | Question | Decision`. Each decision references the sections it changed.
+Table with columns `# | Question | Decision`. Each decision references the sections it changed. This log is the only place a decision's text is written: other documents cite the D-number. A reversed decision gets a new row, and the old one is marked *Superseded by D-n*.
 
 ## 14. References
 

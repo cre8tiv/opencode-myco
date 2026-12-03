@@ -15,8 +15,12 @@
 // since the status and boxes are what it sets once the checks pass.
 // --local-prototypes is for hosts that can't publish to claude.ai: an HTML prototype
 // kept in the package (a `ux/<file>.html` path that exists) counts as linked.
+// Code drift is a NOTE, never a failure: for the codebase row whose role is "this repo", the
+// files the documents cite (path/to/file.ext, with or without :line) that changed or were deleted
+// between the recorded commit and HEAD. Other repositories are reported as not checked.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 const argv = process.argv.slice(2);
 const dir = argv.find((a) => !a.startsWith('--'));
@@ -30,7 +34,7 @@ if (!dir || !existsSync(join(dir, 'README.md'))) {
 
 /** @param {string} name @returns {string | null} file text with LF endings, or null */
 const read = (name) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), 'utf8').replace(/\r\n/g, '\n') : null);
-const DOCS = ['prd.md', 'architecture.md', 'security-review.md', 'tech-design.md', 'ux.md'];
+const DOCS = ['prd.md', 'architecture.md', 'security-review.md', 'tech-design.md', 'ux.md', 'facts.md'];
 const docs = Object.fromEntries(DOCS.map((d) => [d, read(d)]));
 const index = /** @type {string} */ (read('README.md'));
 
@@ -98,6 +102,14 @@ const col = (row, word) => row[Object.keys(row).find((k) => k.includes(word)) ??
 
 /** An unfilled template cell: blank, or a `<placeholder>`. @param {string} cell @returns {boolean} */
 const isPlaceholder = (cell) => BLANK.test(cell) || /^<.*>$/.test(cell.trim());
+
+/**
+ * The commit a Codebases cell records: a SHA of 7 to 40 hex digits that starts the cell, so
+ * a note after it ("96fd2f9 (unchanged through e5ee082)") is allowed. It needs a digit, so a
+ * word made only of a-f is not a commit. '' when there is none.
+ * @param {string} cell @returns {string}
+ */
+const commitOf = (cell) => cell.match(/^(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/i)?.[0] ?? '';
 
 /** A table row copied from a template and never filled in. @param {Record<string,string>} row @returns {boolean} */
 const isTemplateRow = (row) => Object.values(row).every(isPlaceholder);
@@ -274,8 +286,8 @@ const secIds = new Set();
   for (const r of rows) {
     const name = Object.values(r)[0] || '(row)';
     if (isPlaceholder(name)) continue;
-    const commit = col(r, 'commit').replace(/[`*]/g, '').trim();
-    if (!/^[0-9a-f]{7,40}$/i.test(commit)) problems.push(`${name}: no commit recorded (got "${commit || 'blank'}")`);
+    const cell = col(r, 'commit').replace(/[`*]/g, '').trim();
+    if (!commitOf(cell)) problems.push(`${name}: no commit recorded (got "${cell || 'blank'}")`);
   }
   record('Every codebase the design was grounded in records its commit', problems);
 }
@@ -334,6 +346,102 @@ if (docs['ux.md']) {
       advice.push(`README.md has no Prototype row; add one with ux.md's primary prototype (${primary}) so the review page and hub link it`);
     }
     record(localPrototypes ? 'Every UX prototype is in the package and linked from ux.md' : 'Every UX prototype is published and linked from ux.md', problems);
+  }
+}
+
+// ---- Code drift (advice, not a failure): files the documents cite that changed since the commit the design was grounded at.
+// Only the repository holding the package can be checked; another repository's row is reported as not checked.
+{
+  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  let rows = [];
+  let top = '';
+  try {
+    top = git('rev-parse', '--show-toplevel').trim();
+    rows = tables(section(index, /^codebases/i)).flat().filter((r) => !isTemplateRow(r));
+  } catch {
+    // Not in a git checkout: nothing to compare against.
+  }
+  const toRel = (p) => p.split('\\').join('/');
+  const pkgRel = top ? toRel(relative(top, resolve(dir))).replace(/\/?$/, '/') : '';
+  for (const r of rows) {
+    const name = Object.values(r)[0] || '(row)';
+    const commit = commitOf(col(r, 'commit').replace(/[`*]/g, '').trim());
+    if (!commit) continue;
+    if (!/this repo/i.test(col(r, 'role'))) {
+      advice.push(`${name}: code drift since ${commit} not checked (not the repository holding this package); compare it by hand before decomposing`);
+      continue;
+    }
+    try {
+      git('cat-file', '-e', `${commit}^{commit}`);
+    } catch {
+      advice.push(`${name}: commit ${commit} is not in this checkout, so code drift was not checked (fetch it, or the clone may be shallow)`);
+      continue;
+    }
+    const atCommit = new Set(git('ls-tree', '-r', '--name-only', '--full-tree', commit).split('\n').filter(Boolean));
+    const cited = new Set();
+    for (const text of [...Object.values(docs), index]) {
+      for (const m of (text || '').matchAll(/(?<![\w./@-])((?:[\w@.-]+\/)+[\w@.-]+\.[A-Za-z0-9]{1,8})(?=[:`\s),.;|]|$)/g)) {
+        if (atCommit.has(m[1]) && !m[1].startsWith(pkgRel)) cited.add(m[1]);
+      }
+    }
+    if (!cited.size) continue;
+    const changed = new Map();
+    for (const line of git('diff', '--name-status', '--no-renames', commit, 'HEAD').split('\n')) {
+      const [s, ...p] = line.split('\t');
+      if (s && p.length) changed.set(p.join('\t'), s === 'D' ? 'deleted' : 'modified');
+    }
+    const moved = [...cited].filter((p) => changed.has(p)).sort();
+    if (!moved.length) continue;
+    const shown = moved.slice(0, 10).map((p) => `${p} (${changed.get(p)})`).join(', ');
+    advice.push(`${name}: ${moved.length} of ${cited.size} files the documents cite changed since ${commit}: ${shown}${moved.length > 10 ? `, and ${moved.length - 10} more` : ''}. Re-read them before decomposing; a cited line or value may have moved`);
+  }
+}
+
+// ---- One owner per fact (advice, not a failure): a decision's text copied out of the PRD's log, and
+// code-level detail (line numbers, commits beside claims) in a design document. Each copy is one more
+// place a later decision has to reach, and the one it misses becomes drift between documents.
+{
+  /** @param {string} s @returns {string[]} lower-case words, markdown and punctuation dropped */
+  const words = (s) => s.toLowerCase().replace(/[`*_|>#[\]()]/g, ' ').match(/[a-z0-9][a-z0-9.'-]*[a-z0-9]|[a-z0-9]/g) || [];
+  const N = 12;
+  /** @param {string[]} w @returns {Set<string>} every run of N consecutive words */
+  const runs = (w) => {
+    const out = new Set();
+    for (let i = 0; i + N <= w.length; i++) out.add(w.slice(i, i + N).join(' '));
+    return out;
+  };
+  const decisions = [];
+  for (const r of tables(section(prd, /^(\d+\.\s*)?decisions\b/i)).flat()) {
+    const id = (Object.values(r)[0] || '').replace(/[`*]/g, '').trim();
+    const w = words(col(r, 'decision'));
+    if (/^D-\d+$/.test(id) && w.length >= N) decisions.push({ id, runs: runs(w) });
+  }
+  const others = { 'README.md': index, ...Object.fromEntries(Object.entries(docs).filter(([n, v]) => v && n !== 'prd.md')) };
+  for (const [name, text] of Object.entries(others)) {
+    const mine = runs(words(text));
+    const copied = decisions.filter((d) => [...d.runs].some((x) => mine.has(x))).map((d) => d.id);
+    if (copied.length) advice.push(`${name} restates the text of ${copied.length} decision${copied.length === 1 ? '' : 's'} from the PRD's log (${copied.slice(0, 8).join(', ')}${copied.length > 8 ? ', …' : ''}); cite the D-number instead, so the next decision has one place to change`);
+  }
+  const CODE = /(?:\.[A-Za-z0-9]{1,8}:\d+\b)|(?:\.[A-Za-z0-9]{1,8}`?\)?,?\s+\(?lines? \d+)|(?:`(?=[0-9a-f]*\d)[0-9a-f]{7,40}`)/;
+  for (const name of ['architecture.md', 'security-review.md', 'tech-design.md', 'ux.md']) {
+    const text = docs[name];
+    if (!text) continue;
+    // Commits are expected in a table with a Commit column (Grounded against, Codebases), in the
+    // document's header rows (| **Reviewed** | … |) and on a "Codebases read" line.
+    const lines = text.split('\n');
+    const hits = [];
+    let commitTable = false;
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (!/^\s*\|/.test(l)) commitTable = false;
+      else if (/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1] || '')) commitTable = /commit/i.test(l);
+      if (!CODE.test(l) || commitTable || /^\s*\|\s*\*\*[^|]*\*\*\s*\|/.test(l) || /^\s*\*\*(codebases read|grounded at)/i.test(l)) continue;
+      hits.push(l);
+    }
+    if (hits.length) {
+      const first = hits[0].trim().replace(/\s+/g, ' ').slice(0, 90);
+      advice.push(`${name}: ${hits.length} line${hits.length === 1 ? '' : 's'} cite line numbers or commits (first: "${first}"); the code and git record those, and they go stale with the next commit. State the rule or name the module instead`);
+    }
   }
 }
 

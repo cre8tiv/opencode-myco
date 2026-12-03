@@ -25,6 +25,7 @@ const DOCS = [
   ['architecture.md', 'architecture', 'Architecture'],
   ['security-review.md', 'security', 'Security review'],
   ['tech-design.md', 'tech-design', 'Tech design'],
+  ['facts.md', 'facts', 'Facts'],
 ];
 const DOC_LINKS = { ...Object.fromEntries(DOCS.map(([f, id]) => [f.toLowerCase(), id])), 'review.md': 'overview' };
 

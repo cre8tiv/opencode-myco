@@ -28,7 +28,7 @@ This is a port in progress. Read this before relying on a part of it.
 
 **Works, and checked against OpenCode 2.2.5 with a live model:**
 
-- Installing the teams, mapping your own models to them, and the eleven agents loading as `team/role`.
+- Installing the teams, mapping your own models to them, and the agents loading as `team/role` (checked with the eleven there were before `package-auditor` was added).
 - The guards: the merge gate and the `agent-coach` write guard, including through command-rewriting plugins, and the native `gh pr merge` backstop.
 - The event stream (tool failures, permission denials, dispatches, compaction hook, run end), `start_work` and `log_friction`.
 - [`myco doctor`](#myco-doctor), which finds the failures that make no noise.
@@ -104,7 +104,7 @@ node scripts/install.mjs --global
 OpenCode has no plugin marketplace, and a plugin can't add agents, so the installer copies files into its config directory. It also prints how to check the result:
 
 ```
-Installed 11 agents, 8 skills and the myco plugin into ~/.config/opencode (no model mapping: agents use your default model)
+Installed 12 agents, 8 skills and the myco plugin into ~/.config/opencode (no model mapping: agents use your default model)
 Check it from any project, at any time: node "~/.config/opencode/myco/team-ops/scripts/doctor.mjs"
 ```
 
@@ -120,7 +120,7 @@ What it puts where:
 
 | Path (under the target) | What |
 | ----------------------- | ---- |
-| `agents/<team>/<role>.md` | The eleven agents: the source's description, mode and permission rules, with the model your mapping gives its tier and the merge backstop added |
+| `agents/<team>/<role>.md` | The twelve agents: the source's description, mode and permission rules, with the model your mapping gives its tier and the merge backstop added |
 | `skills/<name>/` | The eight skills |
 | `plugins/myco/` | The plugin: guards, event capture, `start_work`, `log_friction`, `delegate` |
 | `myco/<team>/` | Each team's scripts and templates |
@@ -191,7 +191,7 @@ Roles are grouped into three tiers, by what they need from a model:
 | Tier | Roles | What it needs |
 | ---- | ----- | ------------- |
 | `lead` | product-lead, tech-lead | Long decision loops, the largest prompts, reliable tool use |
-| `reasoning` | architect, security-reviewer, tech-designer, code-reviewer, qa-specialist, agent-coach | Careful analysis. Reviewers and QA are worth most on a **different model from the one that writes the code**, because a review is only independent of its author if the model is |
+| `reasoning` | architect, security-reviewer, tech-designer, package-auditor, code-reviewer, qa-specialist, agent-coach | Careful analysis. Reviewers and QA are worth most on a **different model from the one that writes the code**, because a review is only independent of its author if the model is |
 | `worker` | ic-generalist, ic-specialist-backend, ux-designer | Coding and drafting, in volume |
 
 Ask an agent to run the `init-models` skill and it lists your models, asks one question per tier, saves the mapping and applies it. Or use the script directly, with `provider/model` or `provider/model#variant`:

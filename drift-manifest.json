@@ -1,26 +1,25 @@
 {
   "upstream": {
     "url": "https://github.com/cre8tiv/myco.git",
-    "commit": "3cc632a3cc87c952b005b13760baf6b839d52668"
+    "commit": "044e9c3cb20fa7a147cf2430f4d0876063b5fba5"
   },
   "files": {
-    "plugins/design-team/scripts/check-package.mjs": "a145346a8f5597f414eda7ff475de8b7fa2ddb8ac81ec51a18046d3d3ac09127",
-    "plugins/design-team/scripts/render-review.mjs": "f003f50a5b4aa6be1dfb54c029f6a953b119e61c989ece8c1f2fed905660f58d",
-    "plugins/design-team/templates/architecture-template.md": "ab42266ea252b1f3ec1fdc342cc4c41f2b46992c7df9c00f5b80cedd767b6c74",
-    "plugins/design-team/templates/design-profile.md": "7b53c393d6381de6fa8cb2fa596e512839f666fce8d7f22236f123880d6c92f1",
-    "plugins/design-team/templates/prd-template.md": "ca5941ec6d6cc295d4be9cb5476244e01786b1b88bb6251f56ad25222046a750",
+    "plugins/design-team/scripts/check-package.mjs": "4707c0a9eaff54f29a68d44d02533b2ea8c7caebba67f16e40af776a74a4cf65",
+    "plugins/design-team/scripts/render-review.mjs": "4f72f6a5bfa017f33eb43fe802b7cd6d045e272cd16f4ee90047f97c4c856215",
+    "plugins/design-team/templates/architecture-template.md": "0a84d7de4051940fbfe14b72ad0a29f14435da0f57b1a45b34919430e0f932c0",
+    "plugins/design-team/templates/facts-template.md": "0de8c325242c16c545efe416eac7c7181735b2620f38324a5ff37557e16c6a1d",
+    "plugins/design-team/templates/prd-template.md": "16ec3f7c523c5f11d37b96aa8e2f2df0fc3637a275cf3e41887ad5ada56417a5",
     "plugins/design-team/templates/review-summary.md": "eec8f53d5f82ff28775c8daa722bde70457ea4652cca4aefe53ce6471136b74d",
-    "plugins/design-team/templates/security-review-template.md": "4371620b0f33752011b36b269b6a7fd4e9306d8a0a0b89df27e1284a0d4c2b25",
-    "plugins/design-team/templates/tech-design-template.md": "0bb91a85f6c0e0c72d98cdf1b6681cef6dbd8f9dee4b7e6dff0a238c1632258e",
-    "plugins/design-team/templates/ux-template.md": "c64820b11f149091e6b8a4ade70b2fbb91bdfcff8d7e94f102912d5c01ccb88f",
-    "plugins/engineering-team/scripts/check-package.mjs": "a145346a8f5597f414eda7ff475de8b7fa2ddb8ac81ec51a18046d3d3ac09127",
+    "plugins/design-team/templates/security-review-template.md": "b0c620adf3acc7aecc981cb16dd8717933e33749a5206f668bc95252e6c63fcd",
+    "plugins/design-team/templates/tech-design-template.md": "4aaf9bc2b9f2f1ac565925411db26c7ca76c2ad93ae8616fe583294c2807a485",
+    "plugins/design-team/templates/ux-template.md": "5508b238aada02b87d1830c2bf80add01bb4ce146ce3311072c69cdfc14b83f3",
+    "plugins/engineering-team/scripts/check-package.mjs": "4707c0a9eaff54f29a68d44d02533b2ea8c7caebba67f16e40af776a74a4cf65",
     "plugins/engineering-team/templates/qa/INDEX.md": "ffb437336e40f1b4a48bcc410d7b4b30d04191fd8d3fc66c03c099cda5061e19",
     "plugins/engineering-team/templates/qa/fixtures/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "plugins/engineering-team/templates/qa/plans/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "plugins/engineering-team/templates/qa/runs/.gitignore": "49ce595025de8f01a7e0f8f08f399adcfb41439a3bb785dd45bcde7489cc42a4",
     "plugins/engineering-team/templates/qa/runs/_artifacts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "plugins/engineering-team/templates/qa/scripts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "plugins/engineering-team/templates/team/project.md": "bfa5ff607636c2306a535da7a76eceb403d0ca099ec2b696ec1d8c57a26b4cfd",
     "plugins/team-ops/scripts/otlp.mjs": "f4b1b0e061f6452d79f5279a1945896a6718a635d9ce7b90618f85dedb81a508",
     "plugins/team-ops/telemetry/stack/docker-compose.yml": "b814062c6c6dee1f4397df6bfd5ebfd98633f2146dfa9af9af170b7d84c3809b",
     "plugins/team-ops/telemetry/stack/grafana/dashboards/agent-teams.json": "258d924a8370ccc281f54da5cc301d433ed00ac0bda950a1979416d97cb83f3a",
@@ -39,6 +38,8 @@
     "plugins/engineering-team/templates/qa/README.md": "The project files moved to .myco/ off Claude Code's directory (and the stream to ~/.local/share/myco/ops): this fork is OpenCode-only.",
     "plugins/team-ops/scripts/profile.mjs": "The project files moved to .myco/ off Claude Code's directory (and the stream to ~/.local/share/myco/ops): this fork is OpenCode-only.",
     "plugins/team-ops/templates/knowledge.md": "The project files moved to .myco/ off Claude Code's directory (and the stream to ~/.local/share/myco/ops): this fork is OpenCode-only.",
-    "plugins/engineering-team/templates/pr-description.md": "The project files moved to .myco/ off Claude Code's directory, and the template carries no Claude Code attribution line: this fork is OpenCode-only."
+    "plugins/engineering-team/templates/pr-description.md": "The project files moved to .myco/ off Claude Code's directory, and the template carries no Claude Code attribution line: this fork is OpenCode-only.",
+    "plugins/design-team/templates/design-profile.md": "Upstream #28's per-project Models table is not ported: an OpenCode agent's model is fixed at install from models.json, and a dispatch can't override it.",
+    "plugins/engineering-team/templates/team/project.md": "Upstream #25 and #32 (qa_dir and the QA layout keys) are not ported yet, and #28's per-project Models table is not ported: an OpenCode agent's model is fixed at install from models.json."
   }
 }

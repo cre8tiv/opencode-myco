@@ -3,6 +3,7 @@
 // breaks one thing, because the useful question is whether the right problem is named.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { sandbox, runNode, script } from './helpers.mjs';
@@ -230,6 +231,16 @@ describe('check-package.mjs', () => {
     assert.match(r.stdout, /orders-service: no commit recorded/);
   });
 
+  test('a note after the commit is allowed; a word that is not a SHA is not a commit', async (t) => {
+    const ok = await check(t, { 'README.md': edit(INDEX, '| 4f2a9c1 |', '| `4f2a9c1` (service code; unchanged through e5ee082) |') });
+    assert.equal(ok.status, 0, ok.stdout);
+    for (const cell of ['see 4f2a9c1', 'defaced', '4f2a9c', 'none yet']) {
+      const r = await check(t, { 'README.md': edit(INDEX, '| 4f2a9c1 |', `| ${cell} |`) });
+      assert.equal(r.status, 1, cell);
+      assert.match(r.stdout, /orders-service: no commit recorded/, cell);
+    }
+  });
+
   test('an unreferenced ADR is advice, not a failure', async (t) => {
     const r = await check(t, { 'architecture.md': '## 11. Decisions\n\n### ADR-1: Use a queue\n\nBecause.\n' });
     assert.equal(r.status, 0);
@@ -263,6 +274,35 @@ describe('check-package.mjs', () => {
     const r = await runNode(CHECK, { args: [sb.root] });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /usage: check-package\.mjs/);
+  });
+});
+
+describe('one owner per fact', () => {
+  const LONG = 'Waves release at 02:00 local time and a wave missed by the scheduler is released by hand the next morning';
+  const prd = edit(PRD, '| D-1 | Scope | Picking first |', `| D-1 | Scope | Picking first |\n| D-2 | When do waves release? | ${LONG} |`);
+
+  test('a consistent package gets no single-source note', async (t) => {
+    const r = await check(t, { 'prd.md': prd });
+    assert.equal(r.status, 0, r.stdout);
+    assert.doesNotMatch(r.stdout, /restates the text|cite line numbers/);
+  });
+
+  test("a decision's text copied into another document is named, as advice; citing its D-number is not", async (t) => {
+    const copied = edit(TECH, '## 11. Traceability', `## 6. Key flows\n\nThe scheduler follows the rule that ${LONG.toLowerCase()}.\n\n## 11. Traceability`);
+    const r = await check(t, { 'prd.md': prd, 'tech-design.md': copied });
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /NOTE {2}tech-design\.md restates the text of 1 decision from the PRD's log \(D-2\)/);
+    const cited = edit(TECH, '## 11. Traceability', '## 6. Key flows\n\nThe scheduler releases waves per D-2.\n\n## 11. Traceability');
+    assert.doesNotMatch((await check(t, { 'prd.md': prd, 'tech-design.md': cited })).stdout, /restates the text/);
+  });
+
+  test('a line number or a commit beside a claim is named; a commit in a header row or a Commit column is not', async (t) => {
+    const cites = edit(TECH, '## 11. Traceability', '## 3. Component changes\n\nThe expiry check sits in `src/auth/token.ts:42`, unchanged at `4f2a9c1`.\n\n## 11. Traceability');
+    const r = await check(t, { 'tech-design.md': cites });
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /NOTE {2}tech-design\.md: 1 line cite line numbers or commits/);
+    const allowed = edit(TECH, '| **Status** | Decided |', '| **Status** | Decided |\n| **Reviewed** | architecture.md as of `4f2a9c1` |') + '\n## 2. Grounded against\n\n| Codebase | Commit |\n| --- | --- |\n| orders | `4f2a9c1` |\n';
+    assert.doesNotMatch((await check(t, { 'tech-design.md': allowed })).stdout, /cite line numbers/);
   });
 });
 
@@ -425,4 +465,85 @@ test('the package index template has the feedback section the check reads', () =
   const tpl = readFileSync(join(script('design-team', 'check-package.mjs'), '..', '..', 'templates', 'package-index.md'), 'utf8');
   assert.match(tpl, /^## Engineering feedback$/m);
   assert.match(tpl, /Table with columns `# \| Raised \| Where \| Problem \| Status \| Resolution`/);
+});
+
+describe('code drift since the recorded commit', () => {
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' }).trim();
+
+  /** A repo holding the package and two source files; returns the first commit and a way to run the check. */
+  function repo(t, tech) {
+    const sb = sandbox(t);
+    const root = join(sb.root, 'repo');
+    mkdirSync(join(root, 'src'), { recursive: true });
+    mkdirSync(join(root, 'docs', 'pkg'), { recursive: true });
+    writeFileSync(join(root, 'src', 'pick.ts'), 'export const a = 1;\n');
+    writeFileSync(join(root, 'src', 'waves.ts'), 'export const b = 1;\n');
+    git(root, 'init', '-q');
+    git(root, 'add', '.');
+    git(root, 'commit', '-q', '-m', 'base');
+    const sha = git(root, 'rev-parse', 'HEAD');
+    const pkg = join(root, 'docs', 'pkg');
+    const files = { ...GOOD, 'README.md': INDEX.replace('4f2a9c1', sha), 'tech-design.md': TECH + `\nPick lives at \`src/pick.ts:12\` and waves at src/waves.ts:3. See ${tech || 'src/pick.ts'}.\n` };
+    for (const [n, text] of Object.entries(files)) writeFileSync(join(pkg, n), text);
+    return { root, pkg, sha, run: () => runNode(CHECK, { args: [pkg] }) };
+  }
+
+  test('says nothing when the cited files are unchanged', async (t) => {
+    const r = repo(t);
+    const out = await r.run();
+    assert.equal(out.status, 0, out.stdout);
+    assert.doesNotMatch(out.stdout, /changed since/);
+  });
+
+  test('names the cited files that changed or were deleted, and ignores uncited ones', async (t) => {
+    const r = repo(t);
+    writeFileSync(join(r.root, 'src', 'pick.ts'), 'export const a = 2;\n');
+    git(r.root, 'rm', '-q', 'src/waves.ts');
+    writeFileSync(join(r.root, 'src', 'other.ts'), 'x\n');
+    git(r.root, 'add', '.');
+    git(r.root, 'commit', '-q', '-m', 'move');
+    const out = await r.run();
+    assert.equal(out.status, 0, out.stdout);
+    assert.match(out.stdout, /NOTE\s+orders-service: 2 of 2 files the documents cite changed since/);
+    assert.match(out.stdout, /src\/pick\.ts \(modified\)/);
+    assert.match(out.stdout, /src\/waves\.ts \(deleted\)/);
+    assert.doesNotMatch(out.stdout, /other\.ts/);
+  });
+
+  test('a note after the commit does not stop the drift check', async (t) => {
+    const r = repo(t);
+    writeFileSync(join(r.pkg, 'README.md'), INDEX.replace('4f2a9c1', `\`${r.sha}\` (service code; unchanged through later commits)`));
+    writeFileSync(join(r.root, 'src', 'pick.ts'), 'export const a = 2;\n');
+    git(r.root, 'add', '.');
+    git(r.root, 'commit', '-q', '-m', 'move');
+    assert.match((await r.run()).stdout, /orders-service: 1 of 2 files the documents cite changed since/);
+  });
+
+  test('a change to the package itself is not drift', async (t) => {
+    const r = repo(t);
+    writeFileSync(join(r.pkg, 'prd.md'), PRD + '\n');
+    git(r.root, 'add', '.');
+    git(r.root, 'commit', '-q', '-m', 'edit package');
+    assert.doesNotMatch((await r.run()).stdout, /changed since/);
+  });
+
+  test('another repository is reported as not checked, and an unknown commit is said so', async (t) => {
+    const r = repo(t);
+    const out = await r.run();
+    assert.match(out.stdout, /billing-contract: code drift since a1b2c3d4e5f6 not checked/);
+    writeFileSync(join(r.pkg, 'README.md'), INDEX);
+    assert.match((await r.run()).stdout, /orders-service: commit 4f2a9c1 is not in this checkout/);
+  });
+
+  test('outside a git checkout the check is silent', async (t) => {
+    const out = await check(t);
+    assert.doesNotMatch(out.stdout, /drift|changed since/);
+  });
+});
+
+test('the product lead runs the check on the commit it marks ready, and says which', () => {
+  const lead = readFileSync(join(script('design-team', 'check-package.mjs'), '..', '..', 'agents', 'product-lead.md'), 'utf8');
+  assert.match(lead, /run `check-package\.mjs <packages_dir>\/<slug> --ready` at that commit/);
+  assert.match(lead, /Tell the human the commit SHA you ran it at/);
+  assert.match(lead, /An edit after a run needs another run/);
 });

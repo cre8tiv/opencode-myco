@@ -128,7 +128,7 @@ describe('the agent sources', () => {
   const sources = readAgentSources(join(ROOT, 'plugins'));
 
   test('are OpenCode agents: only description, mode, tier and permission, so nothing Claude Code reaches OpenCode or its provider', () => {
-    assert.equal(sources.length, 11);
+    assert.equal(sources.length, 12);
     for (const a of sources) {
       // Checked out with CRLF line endings on Windows.
       const text = read(join(ROOT, 'plugins', a.id.split('/')[0], 'agents', `${a.id.split('/')[1]}.md`)).replace(/\r\n/g, '\n');
@@ -146,6 +146,7 @@ describe('the agent sources', () => {
   test('the roles that must not change files cannot', () => {
     const by = Object.fromEntries(sources.map((a) => [a.id, a]));
     assert.deepEqual(by['engineering-team/code-reviewer'].permission, { edit: 'deny' });
+    assert.deepEqual(by['design-team/package-auditor'].permission, { edit: 'deny' });
     assert.equal(by['team-ops/agent-coach'].permission.edit['*'], 'deny');
   });
 });
@@ -155,7 +156,7 @@ describe('install', () => {
     const sb = sandbox(t);
     assert.doesNotThrow(() => install({ target: join(sb.root, 'out') }));
     const registry = JSON.parse(read(join(sb.root, 'out', 'myco', 'agents.json')));
-    assert.equal(Object.keys(registry).length, 11);
+    assert.equal(Object.keys(registry).length, 12);
     assert.deepEqual(registry['engineering-team/tech-lead'], { mode: 'primary', tier: 'lead' });
     assert.deepEqual(registry['engineering-team/ic-generalist'], { mode: 'subagent', tier: 'worker' });
   });
@@ -164,7 +165,7 @@ describe('install', () => {
     const sb = sandbox(t);
     const target = join(sb.root, 'out');
     const result = install({ target });
-    assert.equal(result.agents.length, 11);
+    assert.equal(result.agents.length, 12);
     assert.equal(result.skills.length, 8);
     for (const id of result.agents) assert.ok(existsSync(join(target, 'agents', `${id}.md`)), id);
     for (const s of result.skills) assert.ok(existsSync(join(target, 'skills', s, 'SKILL.md')), s);
@@ -223,7 +224,7 @@ describe('install', () => {
     const open = join(sb.root, 'open');
     const { agents } = install({ target: gated });
     install({ target: open, mergeBackstop: false });
-    assert.equal(agents.length, 11);
+    assert.equal(agents.length, 12);
     for (const id of agents) {
       assert.match(frontmatterOf(read(join(gated, 'agents', `${id}.md`))), /^ {4}"gh pr merge\*": deny$/m, id);
       assert.doesNotMatch(frontmatterOf(read(join(open, 'agents', `${id}.md`))), /gh pr merge/, id);
@@ -244,7 +245,7 @@ describe('install', () => {
     install({ target });
     const record = JSON.parse(read(join(target, 'myco', 'install.json')));
     assert.match(record.installedAt, /^\d{4}-\d\d-\d\dT/);
-    assert.equal(record.agents.length, 11);
+    assert.equal(record.agents.length, 12);
     assert.equal(record.skills.length, 8);
     assert.equal(record.mergeBackstop, true);
     for (const team of ['design-team', 'engineering-team', 'team-ops']) {
@@ -295,7 +296,7 @@ describe('install CLI', () => {
     writeFileSync(models, JSON.stringify({ tiers: { reasoning: 'p/big#medium' } }));
     const r = spawnSync(process.execPath, [INSTALL, '--target', target, '--models', models], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /Installed 11 agents, 8 skills/);
+    assert.match(r.stdout, /Installed 12 agents, 8 skills/);
     assert.match(read(join(target, 'agents', 'design-team', 'architect.md')), /^variant: "medium"$/m);
     // The mapping becomes the install's own, so a later plain reinstall and models.mjs agree with it.
     assert.deepEqual(JSON.parse(read(join(target, 'myco', 'models.json'))), { tiers: { reasoning: 'p/big#medium' } });

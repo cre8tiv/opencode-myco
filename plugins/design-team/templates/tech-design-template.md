@@ -1,6 +1,6 @@
 # Tech design template
 
-Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it.
+Use these sections in this order. Guidance under each heading is for you; replace it with content. Mark a section N/A with a one-line reason rather than deleting it. This document owns the contracts, the data model, the flows at implementation depth, the test strategy and the delivery slices; for anything another document owns, cite its ID or link instead of restating it (decisions by D-number, controls by `SEC-n`, external facts by their [facts.md](facts.md) heading). Line numbers, test names, current version values and per-commit verification notes belong to the code and git, not here.
 
 ---
 
@@ -57,7 +57,7 @@ What unit, integration and end-to-end tests prove, and what the QA specialist sh
 
 ## 11. Traceability
 
-Table with columns `Requirement | Implemented in | Verified by`. One row for every P0 and P1 requirement in the PRD and every `SEC-n` control from the security review. No blank cells — a requirement that can't be designed in is an open question, not a blank.
+Table with columns `Requirement | Implemented in | Verified by`. One row for every P0 and P1 requirement in the PRD and every `SEC-n` control from the security review. No blank cells — a requirement that can't be designed in is an open question, not a blank. *Implemented in* names the module (a path, no line numbers); *Verified by* names the kind of test and what it covers, not test file or case names.
 
 ## 12. Delivery slices
 
