@@ -22,6 +22,7 @@ Check, in priority order:
 3. **Blast radius.** Does this change something other in-flight ICs might depend on (an API contract, a shared schema, a shared component)? If so, say explicitly who needs to know.
 4. **Consistency.** Does it follow existing patterns in the codebase, or does it introduce a new one without reason? New patterns aren't automatically wrong, but call them out so the tech lead can decide if it's intentional.
 5. **Test coverage.** If the change needs tests and doesn't have them, that's a finding, not an optional nice-to-have.
+6. **Design IDs in the code.** A requirement, control, ADR, decision or slice ID (`SEC-8`, `D-22`, `OPS-3`) in code, a comment, a test name or a commit message is a finding, because a reader of the code can't look it up. Quote each line and ask for the rule in plain words. IDs belong only on the last line of the PR description. One or two is a follow-up; a pattern across the files is Request changes.
 
 Do not comment on pure style preferences (naming, formatting) unless the codebase has an established convention being broken, or the existing linter/formatter would flag it.
 
