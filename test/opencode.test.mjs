@@ -54,7 +54,7 @@ describe('installed into OpenCode', { skip: !enabled && 'set MYCO_TEST_OPENCODE=
   test('the merge backstop is compiled into every team agent and decides as documented', (t) => {
     const { oc } = project(t);
     const agents = JSON.parse(oc('debug', 'agents').stdout).filter((a) => a.id.includes('/'));
-    assert.equal(agents.length, 11);
+    assert.equal(agents.length, 12);
     for (const a of agents) {
       const shell = a.permissions.filter((p) => p.action === 'shell').map((p) => `${p.resource}=${p.effect}`);
       assert.deepEqual(shell.slice(-2), ['gh pr merge*=deny', 'gh * pr merge*=deny'], a.id);
@@ -166,7 +166,7 @@ describe('installed into OpenCode', { skip: !enabled && 'set MYCO_TEST_OPENCODE=
       const { doctor } = doctorEnv(t);
       const r = doctor();
       assert.equal(r.status, 0, r.stdout + r.stderr);
-      assert.match(r.stdout, /^ok {4}agents \(live\): all 11 team agents are visible/m);
+      assert.match(r.stdout, /^ok {4}agents \(live\): all 12 team agents are visible/m);
       assert.match(r.stdout, /^ok {4}plugin \(live\): loaded/m);
       assert.match(r.stdout, /^ok {4}features: all active: capture, coach-guard, merge-gate, start_work, log_friction/m);
     });
@@ -203,7 +203,7 @@ describe('installed into OpenCode', { skip: !enabled && 'set MYCO_TEST_OPENCODE=
         env: { ...process.env, HOME: join(config, '..', '..'), USERPROFILE: join(config, '..', '..'), XDG_CONFIG_HOME: join(config, '..'), XDG_DATA_HOME: join(config, '..', '..', '.local', 'share'), MYCO_MODELS_CATALOG: 'none' },
       });
       assert.equal(r.status, 1, r.stdout);
-      assert.match(r.stdout, /^FAIL {2}agents \(live\): 11 team agents are not visible from .*\(a git worktree\)/m);
+      assert.match(r.stdout, /^FAIL {2}agents \(live\): 12 team agents are not visible from .*\(a git worktree\)/m);
       assert.ok(doctor);
     });
   });
@@ -211,7 +211,7 @@ describe('installed into OpenCode', { skip: !enabled && 'set MYCO_TEST_OPENCODE=
   test('no Claude Code key reaches the provider request', (t) => {
     const { oc } = project(t);
     const agents = JSON.parse(oc('debug', 'agents').stdout).filter((a) => a.id.includes('/'));
-    assert.equal(agents.length, 11);
+    assert.equal(agents.length, 12);
     for (const a of agents) assert.deepEqual(a.request.body, {}, `${a.id} would send ${JSON.stringify(a.request.body)}`);
   });
 
